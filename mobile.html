@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Partituras — Mando</title>
+  <link rel="stylesheet" href="styles/mobile.css">
+</head>
+<body>
+
+  <!-- CABECERA -->
+  <header class="mobile-header">
+    <div class="mobile-brand">
+      <span class="mobile-brand-icon">♪</span>
+      <span class="mobile-brand-name">Partituras</span>
+      <span class="mobile-brand-sub">Mando</span>
+    </div>
+    <div class="mobile-connection" id="connectionStatus">
+      <span class="conn-dot disconnected"></span>
+      <span class="conn-label" id="connLabel">Desconectado</span>
+    </div>
+  </header>
+
+  <!-- ESTADO DE VOZ -->
+  <div class="voice-status-bar" id="voiceStatusBar">
+    <div class="voice-status-icon" id="voiceStatusIcon">🎙️</div>
+    <div class="voice-status-text" id="voiceStatusText">Voz desactivada</div>
+  </div>
+
+  <!-- FEEDBACK DEL COMANDO -->
+  <div class="command-feedback" id="commandFeedback">
+    <div class="command-feedback-label">Comando reconocido</div>
+    <div class="command-feedback-text" id="commandFeedbackText">—</div>
+  </div>
+
+  <!-- CONTROLES PRINCIPALES -->
+  <div class="mobile-controls">
+
+    <!-- Botón micrófono -->
+    <button class="mic-btn" id="micBtn" onclick="toggleMic()">
+      <span class="mic-icon" id="micIcon">🎙️</span>
+      <span class="mic-label" id="micLabel">Activar voz</span>
+    </button>
+
+    <!-- Botón detección de tempo -->
+    <button class="mic-btn tempo-detect-btn" id="tempoBtn" onclick="toggleTempoDetection()">
+      <span class="tempo-icon">🎹</span>
+      <span class="tempo-label">Detectar mi ritmo</span>
+    </button>
+
+    <!-- Botón movimiento  -->
+    <button class="motion-btn" id="motionBtn" onclick="toggleMotion()">
+      <span class="motion-icon">📱</span>
+      <span class="motion-label">Navegación por movimiento</span>
+    </button>
+
+  </div>
+
+  <!-- LISTA DE COMANDOS -->
+  <div class="commands-panel">
+    <div class="commands-title">Comandos disponibles</div>
+    <div class="commands-list">
+
+      <div class="cmd-group">
+        <div class="cmd-group-title">📚 Biblioteca</div>
+        <div class="cmd-item"><span class="cmd-phrase">"Abrir [nombre partitura]"</span><span class="cmd-desc">Abre la partitura</span></div>
+        <div class="cmd-item"><span class="cmd-phrase">"Abrir carpeta [nombre]"</span><span class="cmd-desc">Filtra por carpeta</span></div>
+        <div class="cmd-item"><span class="cmd-phrase">"Salir"</span><span class="cmd-desc">Vuelve atrás</span></div>
+      </div>
+
+      <div class="cmd-group">
+        <div class="cmd-group-title">📄 Lector</div>
+        <div class="cmd-item"><span class="cmd-phrase">"Siguiente página"</span><span class="cmd-desc">Pasa página</span></div>
+        <div class="cmd-item"><span class="cmd-phrase">"Página anterior"</span><span class="cmd-desc">Retrocede</span></div>
+        <div class="cmd-item"><span class="cmd-phrase">"Aumentar zoom"</span><span class="cmd-desc">+20%</span></div>
+        <div class="cmd-item"><span class="cmd-phrase">"Reducir zoom"</span><span class="cmd-desc">-20%</span></div>
+        <div class="cmd-item"><span class="cmd-phrase">"Fin del ensayo"</span><span class="cmd-desc">Cierra el lector</span></div>
+      </div>
+
+      <div class="cmd-group">
+        <div class="cmd-group-title">⏱ Cronómetro</div>
+        <div class="cmd-item"><span class="cmd-phrase">"Iniciar cronómetro"</span><span class="cmd-desc">Inicia</span></div>
+        <div class="cmd-item"><span class="cmd-phrase">"Parar cronómetro"</span><span class="cmd-desc">Pausa</span></div>
+        <div class="cmd-item"><span class="cmd-phrase">"Reiniciar cronómetro"</span><span class="cmd-desc">Reinicia</span></div>
+      </div>
+
+      <div class="cmd-group">
+        <div class="cmd-group-title">🎵 Metrónomo</div>
+        <div class="cmd-item"><span class="cmd-phrase">"Iniciar metrónomo"</span><span class="cmd-desc">Activa</span></div>
+        <div class="cmd-item"><span class="cmd-phrase">"Parar metrónomo"</span><span class="cmd-desc">Detiene</span></div>
+        <div class="cmd-item"><span class="cmd-phrase">"Subir tempo"</span><span class="cmd-desc">+5 BPM</span></div>
+        <div class="cmd-item"><span class="cmd-phrase">"Bajar tempo"</span><span class="cmd-desc">-5 BPM</span></div>
+        <div class="cmd-item"><span class="cmd-phrase">"Compás dos/tres/cuatro/seis"</span><span class="cmd-desc">Cambia compás</span></div>
+        <div class="cmd-item"><span class="cmd-phrase">"Subdivisión negras/corcheas/tresillos"</span><span class="cmd-desc">Subdivisión</span></div>
+        <div class="cmd-item"><span class="cmd-phrase">"Timbre click/madera/clave"</span><span class="cmd-desc">Timbre</span></div>
+        <div class="cmd-item"><span class="cmd-phrase">"Subir/Bajar volumen"</span><span class="cmd-desc">±20% volumen</span></div>
+      </div>
+
+      <div class="cmd-group">
+        <div class="cmd-group-title">⚙️ Sistema</div>
+        <div class="cmd-item"><span class="cmd-phrase">"Desactivar voz"</span><span class="cmd-desc">Desactiva la navegación por voz</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="scripts/mobile.js"></script>
+</body>
+</html>

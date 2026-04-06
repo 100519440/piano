@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Partituras – Tu biblioteca musical</title>
+  <!-- Fuentes del sistema, sin dependencias externas -->
+
+  <!-- PDF.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/layout.css">
+  <link rel="stylesheet" href="styles/componentes.css">
+  <link rel="stylesheet" href="styles/reader.css">
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════
+       VISTA: BIBLIOTECA
+  ══════════════════════════════════════════ -->
+  <div id="view-library" class="view active">
+
+    <header class="hero">
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <div class="brand">
+          <div class="brand-icon">♪</div>
+          <div class="brand-text">
+            <h1>Partituras</h1>
+            <p>Tu biblioteca musical personal</p>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <!-- Indicador móvil -->
+          <div class="mobile-status" id="mobileStatus">
+            <span class="mobile-status-dot" id="mobileStatusDot"></span>
+            <span class="mobile-status-label" id="mobileStatusLabel">Sin móvil</span>
+          </div>
+          <!-- Botón QR -->
+          <button class="btn-icon" onclick="openQRModal()" title="Conectar móvil">
+            <span>⬡</span> Conectar móvil
+          </button>
+          <!-- Botón comandos -->
+          <button class="btn-icon" onclick="openCommandsPanel()" title="Ver comandos de voz">
+            <span>⌨</span> Comandos
+          </button>
+          <!-- Botón subir partitura -->
+          <button class="btn-upload" onclick="openUploadModal()">
+            <span class="btn-upload-icon">↑</span> Subir Partitura
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="search-wrapper">
+      <div class="search-bar">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="searchInput" placeholder="Buscar partituras o compositores...">
+      </div>
+    </div>
+
+    <div class="main-layout">
+      <div class="content-area">
+
+        <!-- Carpetas -->
+        <section class="section">
+          <h2 class="section-title">Carpetas</h2>
+          <div class="folders-grid" id="foldersGrid">
+            <div class="folder-card folder-new" onclick="openNewFolderModal()">
+              <div class="new-icon">+</div>
+              <div class="folder-name">Nueva carpeta</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Partituras -->
+        <section class="section">
+          <div class="section-header">
+            <button class="btn-back-folder" id="scoresSectionBack" onclick="clearFolderFilter()" style="display:none">
+              ← Todas
+            </button>
+            <h2 class="section-title" id="scoresSectionTitle">Todas las partituras</h2>
+          </div>
+          <div class="scores-grid" id="scoresGrid"></div>
+        </section>
+
+      </div>
+
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-widget">
+          <div class="widget-label">CRONÓMETRO</div>
+          <div class="timer-display" id="timerDisplay">00 : 00 . 00</div>
+          <div class="timer-controls">
+            <button class="timer-btn play" id="timerPlayBtn" onclick="toggleTimer()">▶</button>
+            <button class="timer-btn reset" onclick="resetTimer()">↺</button>
+          </div>
+        </div>
+        <div class="sidebar-widget">
+          <div class="widget-label">BIBLIOTECA</div>
+          <div class="stat-row">
+            <div class="stat-number" id="totalScores">8</div>
+            <div class="stat-desc">partituras totales</div>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-row">
+            <div class="stat-number">3</div>
+            <div class="stat-desc">carpetas</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       VISTA: LECTOR
+  ══════════════════════════════════════════ -->
+  <div id="view-reader" class="view">
+    <div class="reader-layout">
+
+      <div class="reader-sidebar">
+        <button class="btn-back" onclick="closeReader()">← Biblioteca</button>
+
+        <div class="reader-info">
+          <div class="reader-title" id="readerTitle">—</div>
+          <div class="reader-composer" id="readerComposer">—</div>
+        </div>
+
+        <div class="reader-widget">
+          <div class="widget-label">PÁGINA</div>
+          <div class="page-indicator">
+            <span id="currentPage">1</span> / <span id="totalPages">1</span>
+          </div>
+          <div class="page-nav">
+            <button onclick="prevPage()">‹ Anterior</button>
+            <button onclick="nextPage()">Siguiente ›</button>
+          </div>
+        </div>
+
+        <div class="reader-widget">
+          <div class="widget-label">CRONÓMETRO</div>
+          <div class="timer-display small" id="readerTimerDisplay">00 : 00 . 00</div>
+          <div class="timer-controls">
+            <button class="timer-btn play" id="readerTimerPlayBtn" onclick="toggleReaderTimer()">▶</button>
+            <button class="timer-btn reset" onclick="resetReaderTimer()">↺</button>
+          </div>
+        </div>
+
+        <div class="reader-widget">
+          <div class="widget-label">METRÓNOMO</div>
+          <div class="bpm-display" id="readerBpmDisplay">♩ = 80</div>
+
+          <!-- BPM controls -->
+          <div class="bpm-controls">
+            <button class="bpm-btn" onclick="changeBPM(-5)">−</button>
+            <input type="range" min="40" max="200" value="80" id="bpmSlider" oninput="setBPM(this.value)">
+            <button class="bpm-btn" onclick="changeBPM(+5)">+</button>
+          </div>
+
+          <!-- Compás -->
+          <div class="widget-label" style="margin-top:10px;">COMPÁS</div>
+          <div class="btn-group">
+            <button class="ts-btn active" data-ts="2" onclick="setTimeSignature(2)">2/4</button>
+            <button class="ts-btn" data-ts="3" onclick="setTimeSignature(3)">3/4</button>
+            <button class="ts-btn active" data-ts="4" onclick="setTimeSignature(4)">4/4</button>
+            <button class="ts-btn" data-ts="6" onclick="setTimeSignature(6)">6/8</button>
+          </div>
+
+          <!-- Subdivisiones -->
+          <div class="widget-label" style="margin-top:10px;">SUBDIVISIÓN</div>
+          <div class="btn-group">
+            <button class="sub-btn active" data-sub="1" onclick="setSubdivision(1)">♩</button>
+            <button class="sub-btn" data-sub="2" onclick="setSubdivision(2)">♪</button>
+            <button class="sub-btn" data-sub="3" onclick="setSubdivision(3)">♩³</button>
+          </div>
+
+          <!-- Timbre -->
+          <div class="widget-label" style="margin-top:10px;">TIMBRE</div>
+          <div class="btn-group">
+            <button class="timbre-btn active" data-timbre="click" onclick="setTimbre('click')">Click</button>
+            <button class="timbre-btn" data-timbre="wood" onclick="setTimbre('wood')">Wood</button>
+            <button class="timbre-btn" data-timbre="clave" onclick="setTimbre('clave')">Clave</button>
+          </div>
+
+          <!-- Volumen -->
+          <div class="widget-label" style="margin-top:10px;">VOLUMEN</div>
+          <div class="bpm-controls">
+            <span style="font-size:11px;">🔈</span>
+            <input type="range" min="0" max="1" step="0.05" value="0.7" id="volumeSlider" oninput="setVolume(this.value)">
+            <span class="zoom-label" id="volumeLabel">70%</span>
+          </div>
+
+          <!-- Indicador de beats -->
+          <div class="beat-indicator" id="beatIndicator"></div>
+
+          <!-- Botón y feedback -->
+          <button class="btn-metronome" id="readerMetronomeToggle" onclick="toggleMetronome()">▶ Iniciar</button>
+          <div class="tempo-feedback" id="readerTempoFeedback"></div>
+        </div>
+
+        <div class="reader-widget">
+          <div class="widget-label">ZOOM</div>
+          <input type="range" min="50" max="200" value="100" id="zoomSlider" oninput="setZoom(this.value)">
+          <div class="zoom-label" id="zoomLabel">100%</div>
+        </div>
+
+        <div class="reader-widget">
+          <div class="widget-label">INTERACCIÓN</div>
+          <div class="gesture-row" id="gestureHead">
+            <span class="gesture-dot inactive"></span> Cabeza detectada
+          </div>
+          <div class="gesture-row" id="gestureVoice">
+            <span class="gesture-dot inactive"></span> Voz activa
+          </div>
+        </div>
+      </div>
+
+      <div class="reader-main">
+        <div class="score-display">
+          <div class="score-page" id="scorePage"></div>
+        </div>
+        <div class="tempo-overlay" id="tempoOverlay"></div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       MODALES
+  ══════════════════════════════════════════ -->
+
+  <div id="modalUpload" class="modal-backdrop" onclick="closeUploadModal(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Subir Partitura</h3>
+        <button class="modal-close" onclick="closeUploadModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="file" id="fileInput" accept=".pdf" onchange="handleFileUpload(event)" style="display:none">
+        <div class="upload-zone" id="uploadZone">
+          <div class="upload-icon">⊕</div>
+          <p>Arrastra un PDF aquí o haz clic para seleccionar</p>
+          <button class="btn-secondary" onclick="document.getElementById('fileInput').click()">Seleccionar archivo</button>
+        </div>
+        <div class="form-row">
+          <label>Título</label>
+          <input type="text" id="uploadTitle" placeholder="Nombre de la pieza">
+        </div>
+        <div class="form-row">
+          <label>Compositor</label>
+          <input type="text" id="uploadComposer" placeholder="Nombre del compositor">
+        </div>
+        <div class="form-row">
+          <label>Carpeta</label>
+          <select id="uploadFolder">
+            <option>Sin carpeta</option>
+            <option>Favoritos</option>
+            <option>Clásica</option>
+            <option>Moderna</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeUploadModal()">Cancelar</button>
+        <button class="btn-primary" id="uploadSubmitBtn" onclick="submitUpload()">Añadir Partitura</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalFolder" class="modal-backdrop" onclick="closeNewFolderModal(event)">
+    <div class="modal small">
+      <div class="modal-header">
+        <h3 id="modalFolderTitle">Nueva Carpeta</h3>
+        <button class="modal-close" onclick="closeNewFolderModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label>Nombre</label>
+          <input type="text" id="folderName" placeholder="Ej: Romántico">
+        </div>
+        <div class="form-row">
+          <label>Color</label>
+          <div class="color-picker">
+            <div class="color-swatch active" style="background:#E8A838" onclick="selectColor(this,'#E8A838')"></div>
+            <div class="color-swatch" style="background:#4DA6E8" onclick="selectColor(this,'#4DA6E8')"></div>
+            <div class="color-swatch" style="background:#E85050" onclick="selectColor(this,'#E85050')"></div>
+            <div class="color-swatch" style="background:#5ABE80" onclick="selectColor(this,'#5ABE80')"></div>
+            <div class="color-swatch" style="background:#9B5AE8" onclick="selectColor(this,'#9B5AE8')"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeNewFolderModal()">Cancelar</button>
+        <button class="btn-primary" id="modalFolderBtn" onclick="submitFolderModal()">Crear</button>
+      </div>
+    </div>
+  </div>
+  <div id="modalDeleteFolder" class="modal-backdrop" onclick="closeDeleteFolderModal(event)">
+    <div class="modal small">
+      <div class="modal-header">
+        <h3>Eliminar carpeta</h3>
+        <button class="modal-close" onclick="closeDeleteFolderModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:var(--text-secondary); font-size:13px; margin-bottom:16px;">
+          ¿Estás seguro de que quieres eliminar la carpeta <strong id="deleteFolderName" style="color:var(--text-primary)"></strong>?
+        </p>
+        <div class="delete-options">
+          <label class="delete-option">
+            <input type="radio" name="deleteMode" value="folder" checked>
+            <span>Eliminar solo la carpeta <small>(las partituras quedan sin carpeta)</small></span>
+          </label>
+          <label class="delete-option">
+            <input type="radio" name="deleteMode" value="all">
+            <span>Eliminar carpeta y todas sus partituras</span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeDeleteFolderModal()">Cancelar</button>
+        <button class="btn-danger" onclick="confirmDeleteFolder()">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback comando de voz (portátil) -->
+  <div class="voice-command-feedback" id="voiceCommandFeedback"></div>
+
+  <!-- Modal QR -->
+  <div id="modalQR" class="modal-backdrop" onclick="closeQRModal(event)">
+    <div class="modal small">
+      <div class="modal-header">
+        <h3>Conectar móvil</h3>
+        <button class="modal-close" onclick="closeQRModal()">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:16px;">
+          Escanea el QR con el móvil para abrir el mando
+        </p>
+        <img id="qrImage" src="" alt="" style="width:200px; height:200px; border-radius:8px; background:#fff; padding:8px;">
+        <div id="qrUrl" style="font-size:11px; color:var(--text-muted); margin-top:12px; word-break:break-all;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel de comandos de voz -->
+  <div id="modalCommands" class="modal-backdrop" onclick="closeCommandsPanel(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Comandos de voz</h3>
+        <button class="modal-close" onclick="closeCommandsPanel()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="commands-grid">
+          <div class="cmd-section">
+            <div class="cmd-section-title">📚 Biblioteca</div>
+            <div class="cmd-row"><span class="cmd-phrase">"Abrir [nombre partitura]"</span><span class="cmd-desc">Abre la partitura</span></div>
+            <div class="cmd-row"><span class="cmd-phrase">"Abrir carpeta [nombre]"</span><span class="cmd-desc">Filtra por carpeta</span></div>
+            <div class="cmd-row"><span class="cmd-phrase">"Salir"</span><span class="cmd-desc">Vuelve atrás</span></div>
+          </div>
+          <div class="cmd-section">
+            <div class="cmd-section-title">📄 Lector</div>
+            <div class="cmd-row"><span class="cmd-phrase">"Siguiente página"</span><span class="cmd-desc">Pasa página</span></div>
+            <div class="cmd-row"><span class="cmd-phrase">"Página anterior"</span><span class="cmd-desc">Retrocede</span></div>
+            <div class="cmd-row"><span class="cmd-phrase">"Aumentar zoom"</span><span class="cmd-desc">+20%</span></div>
+            <div class="cmd-row"><span class="cmd-phrase">"Reducir zoom"</span><span class="cmd-desc">-20%</span></div>
+            <div class="cmd-row"><span class="cmd-phrase">"Fin del ensayo"</span><span class="cmd-desc">Cierra el lector</span></div>
+          </div>
+          <div class="cmd-section">
+            <div class="cmd-section-title">⏱ Cronómetro</div>
+            <div class="cmd-row"><span class="cmd-phrase">"Iniciar cronómetro"</span><span class="cmd-desc">Inicia</span></div>
+            <div class="cmd-row"><span class="cmd-phrase">"Parar cronómetro"</span><span class="cmd-desc">Pausa</span></div>
+            <div class="cmd-row"><span class="cmd-phrase">"Reiniciar cronómetro"</span><span class="cmd-desc">Reinicia</span></div>
+          </div>
+          <div class="cmd-section">
+            <div class="cmd-section-title">🎵 Metrónomo</div>
+            <div class="cmd-row"><span class="cmd-phrase">"Iniciar metrónomo"</span><span class="cmd-desc">Activa</span></div>
+            <div class="cmd-row"><span class="cmd-phrase">"Parar metrónomo"</span><span class="cmd-desc">Detiene</span></div>
+            <div class="cmd-row"><span class="cmd-phrase">"Subir tempo"</span><span class="cmd-desc">+5 BPM</span></div>
+            <div class="cmd-row"><span class="cmd-phrase">"Bajar tempo"</span><span class="cmd-desc">-5 BPM</span></div>
+            <div class="cmd-row"><span class="cmd-phrase">"Compás dos/tres/cuatro/seis"</span><span class="cmd-desc">Cambia compás</span></div>
+            <div class="cmd-row"><span class="cmd-phrase">"Subdivisión negras/corcheas/tresillos"</span><span class="cmd-desc">Subdivisión</span></div>
+            <div class="cmd-row"><span class="cmd-phrase">"Timbre click/madera/clave"</span><span class="cmd-desc">Cambia timbre</span></div>
+            <div class="cmd-row"><span class="cmd-phrase">"Subir/Bajar volumen"</span><span class="cmd-desc">±20% volumen</span></div>
+          </div>
+          <div class="cmd-section">
+            <div class="cmd-section-title">⚙️ Sistema</div>
+            <div class="cmd-row"><span class="cmd-phrase">"Desactivar voz"</span><span class="cmd-desc">Desactiva la navegación por voz</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/socket.io/socket.io.js"></script>
+
+  <!-- Scripts — orden importante: data → módulos → app -->
+  <script src="scripts/data.js"></script>
+  <script src="scripts/timer.js"></script>
+  <script src="scripts/metronomo.js"></script>
+  <script src="scripts/pdf.js"></script>
+  <script src="scripts/speech.js"></script>
+  <script src="scripts/api.js"></script>
+  <script src="scripts/reader.js"></script>
+  <script src="scripts/library.js"></script>
+  <script src="scripts/modals.js"></script>
+  <script src="scripts/app.js"></script>
+
+  <!--Añado mediapipe para el giro de cabeza-->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+  <script src="scripts/mediapipe.js"></script>
+</body>
+</html>
